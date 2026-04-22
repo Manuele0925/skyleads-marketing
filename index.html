@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyLeads — AI Solar Prospecting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--navy:#050d1a;
+--navy2:#0a1628;
+--navy3:#0f2040;
+--blue:#1a6bff;
+--blue2:#2d7fff;
+--cyan:#00d4ff;
+--gold:#ffd166;
+--text:#e8f0ff;
+--muted:#7a90b8;
+--border:rgba(255,255,255,0.06);
+}
+html{scroll-behavior:smooth}
+body{background:var(--navy);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none}
+
+/* Custom cursor */
+.cursor{position:fixed;width:8px;height:8px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.1s;mix-blend-mode:screen}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(0,212,255,0.4);border-radius:50%;pointer-events:none;z-index:9998;transition:all 0.15s ease;transform:translate(-50%,-50%)}
+
+/* Stars background */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d,3s) infinite var(--delay,0s)}
+@keyframes twinkle{0%,100%{opacity:0.1}50%{opacity:var(--op,0.8)}}
+
+/* Noise overlay */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:0.4}
+
+/* Nav */
+nav{position:fixed;top:0;width:100%;z-index:100;padding:20px 60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(5,13,26,0.85);backdrop-filter:blur(20px)}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.5px}
+.nav-logo span{color:var(--cyan)}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color 0.2s;letter-spacing:0.02em}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{background:var(--blue);color:white;padding:10px 24px;border-radius:6px;font-size:14px;font-weight:500;text-decoration:none;transition:all 0.2s;letter-spacing:0.02em}
+.nav-cta:hover{background:var(--blue2);transform:translateY(-1px)}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 60px 80px;position:relative;z-index:2}
+.hero-inner{max-width:900px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);border-radius:100px;padding:6px 16px;font-size:12px;color:var(--cyan);margin-bottom:32px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase}
+.hero-badge-dot{width:6px;height:6px;background:var(--cyan);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.4)}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(48px,7vw,88px);font-weight:800;line-height:1.0;letter-spacing:-3px;margin-bottom:28px}
+.h1-line1{display:block;color:var(--text)}
+.h1-line2{display:block;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.25)}
+.h1-line3{display:block;background:linear-gradient(135deg,var(--blue) 0%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:18px;color:var(--muted);line-height:1.7;max-width:600px;margin:0 auto 48px;font-weight:300}
+.hero-ctas{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--blue);color:white;padding:16px 36px;border-radius:8px;font-size:15px;font-weight:500;text-decoration:none;transition:all 0.2s;letter-spacing:0.02em;border:none;cursor:pointer}
+.btn-primary:hover{background:var(--blue2);transform:translateY(-2px);box-shadow:0 20px 40px rgba(26,107,255,0.3)}
+.btn-secondary{background:transparent;color:var(--text);padding:16px 36px;border-radius:8px;font-size:15px;font-weight:500;text-decoration:none;border:1px solid var(--border);transition:all 0.2s;cursor:pointer}
+.btn-secondary:hover{border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.04)}
+.hero-stats{display:flex;gap:48px;justify-content:center;margin-top:72px;padding-top:48px;border-top:1px solid var(--border)}
+.stat-item{text-align:center}
+.stat-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--text);letter-spacing:-1px}
+.stat-num span{color:var(--cyan)}
+.stat-label{font-size:13px;color:var(--muted);margin-top:4px;font-weight:400}
+
+/* Floating map mockup */
+.hero-visual{position:relative;margin-top:80px;max-width:900px;margin-left:auto;margin-right:auto}
+.map-container{background:var(--navy2);border:1px solid var(--border);border-radius:16px;padding:2px;overflow:hidden;position:relative}
+.map-header{background:var(--navy3);padding:12px 20px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.map-dot{width:10px;height:10px;border-radius:50%}
+.map-header-title{font-size:12px;color:var(--muted);margin-left:8px;font-weight:500}
+.map-body{height:320px;background:var(--navy2);position:relative;overflow:hidden}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:40px 40px}
+.map-dots-container{position:absolute;inset:0}
+.map-dot-lead{position:absolute;border-radius:3px;width:10px;height:10px;animation:floatDot var(--fd,4s) ease-in-out infinite var(--fdd,0s)}
+@keyframes floatDot{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.map-dot-lead.red{background:#ff4444;box-shadow:0 0 8px rgba(255,68,68,0.6)}
+.map-dot-lead.green{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,0.4)}
+.map-dot-lead.gold{background:var(--gold);box-shadow:0 0 10px rgba(255,209,102,0.8)}
+.scan-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:200px;height:200px;border:1px solid rgba(0,212,255,0.15);border-radius:50%;animation:scanRing 3s ease-in-out infinite}
+.scan-ring2{animation-delay:1s;width:300px;height:300px;border-color:rgba(0,212,255,0.08)}
+@keyframes scanRing{0%{opacity:0;transform:translate(-50%,-50%) scale(0.5)}50%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+.map-label{position:absolute;top:16px;left:16px;background:rgba(5,13,26,0.85);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:12px;color:var(--cyan);font-weight:500}
+.map-legend{position:absolute;bottom:16px;right:16px;background:rgba(5,13,26,0.9);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-bottom:6px}
+.legend-item:last-child{margin-bottom:0}
+.legend-dot{width:8px;height:8px;border-radius:2px}
+
+/* Section */
+section{padding:100px 60px;position:relative;z-index:2}
+.section-label{font-size:11px;font-weight:600;color:var(--cyan);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(32px,4vw,52px);font-weight:800;letter-spacing:-2px;line-height:1.1;margin-bottom:20px}
+.section-sub{font-size:17px;color:var(--muted);line-height:1.7;max-width:540px;font-weight:300}
+
+/* How it works */
+.hiw{background:var(--navy2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.hiw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px;background:var(--border)}
+.hiw-item{background:var(--navy2);padding:48px 40px;position:relative;overflow:hidden;transition:background 0.3s}
+.hiw-item:hover{background:var(--navy3)}
+.hiw-num{font-family:'Syne',sans-serif;font-size:72px;font-weight:800;color:rgba(255,255,255,0.04);position:absolute;top:20px;right:24px;line-height:1}
+.hiw-icon{width:48px;height:48px;background:rgba(26,107,255,0.1);border:1px solid rgba(26,107,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:24px;font-size:22px}
+.hiw-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:12px;letter-spacing:-0.5px}
+.hiw-desc{font-size:14px;color:var(--muted);line-height:1.7;font-weight:300}
+
+/* Features */
+.features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:60px;max-width:1100px;margin-left:auto;margin-right:auto}
+.feature-card{background:var(--navy2);border:1px solid var(--border);border-radius:16px;padding:36px;transition:all 0.3s;position:relative;overflow:hidden}
+.feature-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(26,107,255,0.06) 0%,transparent 60%);opacity:0;transition:opacity 0.3s}
+.feature-card:hover{border-color:rgba(26,107,255,0.3);transform:translateY(-4px)}
+.feature-card:hover::before{opacity:1}
+.feature-tag{display:inline-block;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.15);border-radius:4px;padding:3px 10px;font-size:11px;color:var(--cyan);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px}
+.feature-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:12px;letter-spacing:-0.5px}
+.feature-desc{font-size:14px;color:var(--muted);line-height:1.7;font-weight:300}
+.feature-card.large{grid-column:span 2}
+
+/* Signals */
+.signals-section{text-align:center}
+.signals-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:48px;max-width:800px;margin-left:auto;margin-right:auto}
+.signal-chip{background:var(--navy2);border:1px solid var(--border);border-radius:100px;padding:10px 20px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;transition:all 0.3s;cursor:default}
+.signal-chip:hover{border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.05);transform:translateY(-2px)}
+.signal-chip-dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+
+/* Pricing */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px;max-width:1000px;margin-left:auto;margin-right:auto}
+.pricing-card{background:var(--navy2);border:1px solid var(--border);border-radius:16px;padding:36px;position:relative;transition:all 0.3s}
+.pricing-card.featured{border-color:var(--blue);background:var(--navy3)}
+.pricing-featured-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--blue);color:white;font-size:11px;font-weight:600;padding:4px 14px;border-radius:100px;letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap}
+.pricing-name{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px}
+.pricing-price{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;letter-spacing:-2px;margin-bottom:4px}
+.pricing-price span{font-size:16px;font-weight:400;color:var(--muted);letter-spacing:0}
+.pricing-period{font-size:13px;color:var(--muted);margin-bottom:28px}
+.pricing-features{list-style:none;margin-bottom:32px}
+.pricing-features li{font-size:14px;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;font-weight:300}
+.pricing-features li::before{content:'✓';color:var(--cyan);font-weight:600;font-size:12px;flex-shrink:0}
+.pricing-btn{width:100%;padding:14px;border-radius:8px;font-size:14px;font-weight:500;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;transition:all 0.2s;letter-spacing:0.02em}
+.pricing-btn:hover{background:rgba(255,255,255,0.05)}
+.pricing-card.featured .pricing-btn{background:var(--blue);border-color:var(--blue);color:white}
+.pricing-card.featured .pricing-btn:hover{background:var(--blue2)}
+
+/* CTA section */
+.cta-section{text-align:center;padding:120px 60px}
+.cta-box{background:var(--navy2);border:1px solid var(--border);border-radius:24px;padding:80px 60px;max-width:800px;margin:0 auto;position:relative;overflow:hidden}
+.cta-box::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(26,107,255,0.12) 0%,transparent 70%);pointer-events:none}
+.cta-box h2{font-family:'Syne',sans-serif;font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-2px;margin-bottom:16px}
+.cta-box p{font-size:17px;color:var(--muted);margin-bottom:40px;font-weight:300}
+.cta-email-form{display:flex;gap:12px;max-width:440px;margin:0 auto}
+.cta-email-form input{flex:1;background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:14px 18px;color:var(--text);font-size:14px;outline:none;transition:border-color 0.2s;font-family:'DM Sans',sans-serif}
+.cta-email-form input:focus{border-color:rgba(26,107,255,0.4)}
+.cta-email-form input::placeholder{color:var(--muted)}
+.cta-email-form button{background:var(--blue);color:white;border:none;padding:14px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.cta-email-form button:hover{background:var(--blue2)}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:40px 60px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px}
+.footer-logo span{color:var(--cyan)}
+.footer-copy{font-size:13px;color:var(--muted)}
+
+/* Animations */
+.fade-in{opacity:0;transform:translateY(30px);transition:all 0.7s cubic-bezier(0.16,1,0.3,1)}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:var(--navy3);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<canvas class="stars" id="stars"></canvas>
+
+<nav>
+  <div class="nav-logo">Sky<span>Leads</span></div>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Get Early Access</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge fade-in">
+      <div class="hero-badge-dot"></div>
+      AI-Powered Solar Prospecting
+    </div>
+    <h1>
+      <span class="h1-line1 fade-in">Find homes ready</span>
+      <span class="h1-line2 fade-in">to go solar</span>
+      <span class="h1-line3 fade-in">before anyone else.</span>
+    </h1>
+    <p class="hero-sub fade-in">SkyLeads scans satellite data to identify homes without solar panels, detects buying signals, and automates outreach — so you close more deals with less effort.</p>
+    <div class="hero-ctas fade-in">
+      <a href="#cta" class="btn-primary">Start Free Trial</a>
+      <a href="https://skyleads-sigma.vercel.app" target="_blank" class="btn-secondary">View Live Demo →</a>
+    </div>
+    <div class="hero-stats fade-in">
+      <div class="stat-item">
+        <div class="stat-num">80<span>M+</span></div>
+        <div class="stat-label">Homes without solar in the US</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span>$</span>49</div>
+        <div class="stat-label">Average cost per qualified lead</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3<span>x</span></div>
+        <div class="stat-label">Higher conversion with intent signals</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual fade-in">
+    <div class="map-container">
+      <div class="map-header">
+        <div class="map-dot" style="background:#ff5f57"></div>
+        <div class="map-dot" style="background:#febc2e"></div>
+        <div class="map-dot" style="background:#28c840"></div>
+        <span class="map-header-title">AI Prospecting Scan — 78745, Austin TX · 247 properties analyzed</span>
+      </div>
+      <div class="map-body">
+        <div class="map-grid"></div>
+        <div class="scan-ring"></div>
+        <div class="scan-ring scan-ring2"></div>
+        <div class="map-dots-container" id="mapDots"></div>
+        <div class="map-label">78745 — Austin, TX</div>
+        <div class="map-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#ff4444"></div>No solar (lead)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>Solar installed</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div>High intent</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hiw" id="how">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="section-label fade-in">How it works</div>
+    <div class="section-title fade-in">From zip code<br>to closed deal.</div>
+    <div class="hiw-grid fade-in">
+      <div class="hiw-item">
+        <div class="hiw-num">01</div>
+        <div class="hiw-icon">🛰️</div>
+        <div class="hiw-title">Satellite Scan</div>
+        <div class="hiw-desc">Enter any ZIP code. Our AI analyzes satellite imagery to identify every home without solar panels — in seconds.</div>
+      </div>
+      <div class="hiw-item">
+        <div class="hiw-num">02</div>
+        <div class="hiw-icon">⚡</div>
+        <div class="hiw-title">Intent Detection</div>
+        <div class="hiw-desc">We cross-reference buying signals — new homeowners, EV registrations, neighbor installations — to score each lead 0–100.</div>
+      </div>
+      <div class="hiw-item">
+        <div class="hiw-num">03</div>
+        <div class="hiw-icon">📬</div>
+        <div class="hiw-title">Auto Outreach</div>
+        <div class="hiw-desc">AI generates personalized email, SMS, and postcard campaigns for each property. Drip sequences run automatically.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" style="max-width:1100px;margin:0 auto;padding:100px 60px">
+  <div class="section-label fade-in">Features</div>
+  <div class="section-title fade-in">Everything you need<br>to dominate your market.</div>
+  <div class="features-grid fade-in">
+    <div class="feature-card large">
+      <div class="feature-tag">Buying Signal AI</div>
+      <div class="feature-title">We know who's about to go solar</div>
+      <div class="feature-desc">Most tools find homes without solar. We find homes that are statistically ready to buy. Our AI detects 5 proven purchase triggers — new homeowners, EV owners, neighbors who just installed, renovation permits, and high energy bills — and combines them into a single Intent Score.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-tag">Pipeline CRM</div>
+      <div class="feature-title">7-stage sales pipeline</div>
+      <div class="feature-desc">Drag-and-drop kanban from New Lead to Installed. Track every deal, assign to reps, forecast revenue.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-tag">Proposal Generator</div>
+      <div class="feature-title">Professional proposals in 60 seconds</div>
+      <div class="feature-desc">Auto-populated with property data, financing options (Cash/Loan/Lease/PPA), tax credits, and e-signature.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-tag">Analytics</div>
+      <div class="feature-title">Know what converts</div>
+      <div class="feature-desc">Track which buying signals drive the most deals. Optimize by rep, ZIP code, and outreach channel.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-tag">AI Render</div>
+      <div class="feature-title">Show the house with panels installed</div>
+      <div class="feature-desc">Every outreach includes an AI visualization of the prospect's actual home with solar panels. Response rates increase dramatically.</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:80px 60px;text-align:center" class="signals-section">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="section-label fade-in">Buying Signals</div>
+    <div class="section-title fade-in">5 signals that predict<br>who buys next.</div>
+    <div class="signals-grid fade-in">
+      <div class="signal-chip"><div class="signal-chip-dot"></div>New homeowner — moved in &lt;12 months</div>
+      <div class="signal-chip"><div class="signal-chip-dot" style="background:#22c55e"></div>EV registered at address</div>
+      <div class="signal-chip"><div class="signal-chip-dot" style="background:#ff6b6b"></div>Neighbor installed solar recently</div>
+      <div class="signal-chip"><div class="signal-chip-dot" style="background:var(--blue)"></div>Recent home renovation permit</div>
+      <div class="signal-chip"><div class="signal-chip-dot" style="background:#a78bfa"></div>High estimated energy bill</div>
+      <div class="signal-chip"><div class="signal-chip-dot" style="background:var(--cyan)"></div>Mortgage refinancing detected</div>
+    </div>
+    <p style="font-size:14px;color:var(--muted);margin-top:32px;font-weight:300">New Homeowner + EV signals convert <strong style="color:var(--text)">30% higher</strong> than average leads.</p>
+  </div>
+</section>
+
+<section id="pricing" style="padding:100px 60px;text-align:center">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="section-label fade-in">Pricing</div>
+    <div class="section-title fade-in">Simple, transparent pricing.<br>Cancel anytime.</div>
+    <div class="pricing-grid fade-in">
+      <div class="pricing-card">
+        <div class="pricing-name">Starter</div>
+        <div class="pricing-price">$199<span>/mo</span></div>
+        <div class="pricing-period">Up to 100 leads/month</div>
+        <ul class="pricing-features">
+          <li>1 user</li>
+          <li>ZIP code scanning</li>
+          <li>Email outreach</li>
+          <li>Basic analytics</li>
+          <li>Lead management</li>
+        </ul>
+        <button class="pricing-btn">Get Started</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-featured-badge">Most Popular</div>
+        <div class="pricing-name">Growth</div>
+        <div class="pricing-price">$399<span>/mo</span></div>
+        <div class="pricing-period">Up to 500 leads/month</div>
+        <ul class="pricing-features">
+          <li>5 users</li>
+          <li>Buying signal detection</li>
+          <li>Email + SMS + Postcards</li>
+          <li>Pipeline CRM</li>
+          <li>Proposal generator</li>
+          <li>Full analytics</li>
+        </ul>
+        <button class="pricing-btn">Get Started</button>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price">$799<span>/mo</span></div>
+        <div class="pricing-period">Unlimited leads</div>
+        <ul class="pricing-features">
+          <li>Unlimited users</li>
+          <li>Custom AI models</li>
+          <li>API access</li>
+          <li>White-label</li>
+          <li>Priority support</li>
+          <li>All channels</li>
+        </ul>
+        <button class="pricing-btn">Get Started</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="cta">
+  <div class="cta-box fade-in">
+    <div class="section-label" style="justify-content:center;display:flex">Early Access</div>
+    <h2>Join 50+ solar companies<br>on the waitlist.</h2>
+    <p>Limited spots available. Be the first to access SkyLeads in your market.</p>
+    <div class="cta-email-form">
+      <input type="email" placeholder="your@company.com" id="emailInput">
+      <button onclick="submitEmail()">Reserve Spot →</button>
+    </div>
+    <p id="emailConfirm" style="font-size:13px;color:var(--cyan);margin-top:16px;display:none">✓ You're on the list. We'll be in touch soon.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Sky<span>Leads</span></div>
+  <div class="footer-copy">© 2026 SkyLeads · AI Solar Prospecting · getskyleads.com</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx-4+'px';
+  cursor.style.top=my-4+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.feature-card,.hiw-item,.signal-chip').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.transform='scale(2)';ring.style.transform='translate(-50%,-50%) scale(1.5)';});
+  el.addEventListener('mouseleave',()=>{cursor.style.transform='scale(1)';ring.style.transform='translate(-50%,-50%) scale(1)';});
+});
+
+// Stars
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+const stars=[];
+for(let i=0;i<200;i++){
+  stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.2+0.2,op:Math.random(),speed:Math.random()*0.005+0.002});
+}
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s=>{
+    s.op+=s.speed; if(s.op>1||s.op<0)s.speed*=-1;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${s.op*0.7})`; ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+
+// Map dots
+const dotsContainer = document.getElementById('mapDots');
+const dotTypes=['red','green','green','green','gold'];
+for(let i=0;i<80;i++){
+  const d=document.createElement('div');
+  const type=dotTypes[Math.floor(Math.random()*dotTypes.length)];
+  d.className=`map-dot-lead ${type}`;
+  d.style.left=Math.random()*92+4+'%';
+  d.style.top=Math.random()*80+10+'%';
+  d.style.setProperty('--fd',2+Math.random()*4+'s');
+  d.style.setProperty('--fdd',Math.random()*3+'s');
+  dotsContainer.appendChild(d);
+}
+
+// Scroll animations
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}});
+},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
+
+// Email submit
+function submitEmail(){
+  const val=document.getElementById('emailInput').value;
+  if(val&&val.includes('@')){
+    document.getElementById('emailConfirm').style.display='block';
+    document.getElementById('emailInput').value='';
+  }
+}
+document.getElementById('emailInput').addEventListener('keypress',e=>{if(e.key==='Enter')submitEmail();});
+</script>
+</body>
+</html>
